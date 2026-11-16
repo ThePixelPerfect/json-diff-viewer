@@ -1,0 +1,51 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.icon {
+  color: var(--orange);
+  flex-shrink: 0;
+}
+
+.lead {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.item {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.item strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.item:hover {
+  color: var(--text);
+}
+
+.item + .item::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--text-tertiary);
+}
+
+.message {
+  color: var(--red-text);
+}

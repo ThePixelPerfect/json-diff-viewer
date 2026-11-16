@@ -1,0 +1,46 @@
+.toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 26px 26px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--segment-track);
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.option {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text-tertiary);
+  transition: color var(--duration) var(--ease);
+}
+
+.toggle:hover .option {
+  color: var(--text-secondary);
+}
+
+.option.selected,
+.toggle:hover .option.selected {
+  color: var(--text);
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--segment-thumb);
+  box-shadow: var(--shadow-control);
+  transition: transform 220ms var(--ease);
+}
+
+.thumb[data-position='end'] {
+  transform: translateX(26px);
+}

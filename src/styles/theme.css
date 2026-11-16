@@ -1,0 +1,219 @@
+/* Design tokens. Colours follow Apple's system palette; diff tints are kept low-alpha for long reading sessions. */
+
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, 'JetBrains Mono', Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-code: 12.5px;
+  --line-code: 20px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-window: 12px;
+
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --duration: 140ms;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --blue: #007aff;
+  --blue-hover: #0068d9;
+  --green: #34c759;
+  --red: #ff3b30;
+  --orange: #ff9500;
+
+  /* Darker variants for text on light surfaces (WCAG friendly). */
+  --green-text: #1f7a36;
+  --red-text: #c4281e;
+  --orange-text: #b35c00;
+
+  --desktop: #e5e4e1;
+  --window: #fbfbfa;
+  --toolbar: #f4f4f2;
+  --surface: #ffffff;
+  --surface-header: #f7f7f5;
+  --surface-sunken: #f1f1ef;
+  --control: #ffffff;
+  --control-hover: #f2f2f0;
+  --control-active: #e8e8e6;
+  --segment-track: rgba(0, 0, 0, 0.055);
+  --segment-thumb: #ffffff;
+
+  --border: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --separator: rgba(0, 0, 0, 0.07);
+
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #a1a1a6;
+  --text-on-accent: #ffffff;
+
+  --focus-ring: rgba(0, 122, 255, 0.4);
+  --selection: rgba(0, 122, 255, 0.16);
+  --active-line: rgba(0, 0, 0, 0.028);
+
+  --shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.06), 0 24px 64px -12px rgba(0, 0, 0, 0.22);
+  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 0.5px 1.5px rgba(0, 0, 0, 0.1);
+  --shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.14);
+
+  /* Diff tints */
+  --diff-added-bg: rgba(52, 199, 89, 0.11);
+  --diff-added-mark: rgba(52, 199, 89, 0.28);
+  --diff-added-gutter: rgba(52, 199, 89, 0.18);
+  --diff-deleted-bg: rgba(255, 59, 48, 0.085);
+  --diff-deleted-mark: rgba(255, 59, 48, 0.22);
+  --diff-deleted-gutter: rgba(255, 59, 48, 0.15);
+  --diff-modified-bg: rgba(255, 149, 0, 0.1);
+  --diff-modified-gutter: rgba(255, 149, 0, 0.18);
+  --diff-modified-mark: rgba(255, 149, 0, 0.26);
+  --diff-filler: rgba(0, 0, 0, 0.035);
+  --diff-active: rgba(0, 122, 255, 0.55);
+
+  /* Syntax */
+  --syn-key: #1b5a8c;
+  --syn-string: #b4291f;
+  --syn-number: #1c00cf;
+  --syn-bool: #9b2393;
+  --syn-null: #9b2393;
+  --syn-punct: #6e6e73;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --blue: #0a84ff;
+  --blue-hover: #2b95ff;
+  --green: #30d158;
+  --red: #ff453a;
+  --orange: #ff9f0a;
+
+  --green-text: #4cd06e;
+  --red-text: #ff6961;
+  --orange-text: #ffb340;
+
+  --desktop: #0d0d0e;
+  --window: #1e1e20;
+  --toolbar: #28282a;
+  --surface: #19191b;
+  --surface-header: #222224;
+  --surface-sunken: #161618;
+  --control: #3a3a3c;
+  --control-hover: #444446;
+  --control-active: #4e4e50;
+  --segment-track: rgba(255, 255, 255, 0.07);
+  --segment-thumb: #5a5a5e;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --separator: rgba(255, 255, 255, 0.06);
+
+  --text: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --text-tertiary: #6e6e73;
+  --text-on-accent: #ffffff;
+
+  --focus-ring: rgba(10, 132, 255, 0.55);
+  --selection: rgba(10, 132, 255, 0.3);
+  --active-line: rgba(255, 255, 255, 0.03);
+
+  --shadow-window: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 28px 70px -12px rgba(0, 0, 0, 0.7);
+  --shadow-control: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 0.5px 1px rgba(0, 0, 0, 0.4);
+  --shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.5);
+
+  --diff-added-bg: rgba(48, 209, 88, 0.12);
+  --diff-added-mark: rgba(48, 209, 88, 0.3);
+  --diff-added-gutter: rgba(48, 209, 88, 0.2);
+  --diff-deleted-bg: rgba(255, 69, 58, 0.12);
+  --diff-deleted-mark: rgba(255, 69, 58, 0.3);
+  --diff-deleted-gutter: rgba(255, 69, 58, 0.2);
+  --diff-modified-bg: rgba(255, 159, 10, 0.11);
+  --diff-modified-gutter: rgba(255, 159, 10, 0.2);
+  --diff-modified-mark: rgba(255, 159, 10, 0.3);
+  --diff-filler: rgba(255, 255, 255, 0.025);
+  --diff-active: rgba(10, 132, 255, 0.75);
+
+  --syn-key: #79c0ea;
+  --syn-string: #fc8f7f;
+  --syn-number: #d9c97c;
+  --syn-bool: #fc5fa3;
+  --syn-null: #fc5fa3;
+  --syn-punct: #8e8e93;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--desktop);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms var(--ease);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* macOS-like overlay scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

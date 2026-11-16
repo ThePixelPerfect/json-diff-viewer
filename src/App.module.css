@@ -1,0 +1,153 @@
+.desktop {
+  height: 100%;
+  padding: 20px;
+  display: flex;
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-window);
+  background: var(--window);
+  box-shadow: var(--shadow-window);
+  overflow: hidden;
+  transition: background-color 200ms var(--ease);
+}
+
+/* Slim row under the toolbar: summary, errors, and change navigation. */
+.statusBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  background: var(--toolbar);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stale {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  color: var(--orange-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.stale span {
+  font-weight: 600;
+}
+.stale:hover span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.navWrap {
+  margin-left: auto;
+  min-width: 0;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Exactly two equal editors. */
+.editors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  flex: 1;
+  min-height: 0;
+  background: var(--border);
+}
+
+.editors[hidden] {
+  display: none;
+}
+
+.unified {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.emptyText {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--segment-track);
+  border: 0.5px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  color: var(--text);
+}
+
+/* ---------- Smaller screens: stack the two editors ---------- */
+
+@media (max-width: 760px) {
+  .desktop {
+    padding: 0;
+    height: auto;
+    min-height: 100%;
+  }
+  .window {
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .statusBar {
+    flex-wrap: wrap;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 8px;
+  }
+  .editors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editors > * {
+    height: 60vh;
+  }
+  .unified {
+    height: 80vh;
+  }
+}

@@ -1,0 +1,58 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.path {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.kind {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+.kind[data-kind='added'] {
+  color: var(--green-text);
+}
+.kind[data-kind='deleted'] {
+  color: var(--red-text);
+}
+.kind[data-kind='modified'] {
+  color: var(--orange-text);
+}
+
+.pathText {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 36ch;
+}
+
+.position {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.buttons {
+  display: inline-flex;
+  gap: 4px;
+}
+
+@media (max-width: 760px) {
+  .path {
+    display: none;
+  }
+}

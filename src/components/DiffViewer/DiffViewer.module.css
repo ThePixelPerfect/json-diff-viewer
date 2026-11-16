@@ -1,0 +1,122 @@
+.viewer {
+  height: 100%;
+  overflow: auto;
+  padding: 8px 0;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--line-code);
+  outline: none;
+  cursor: default;
+}
+
+.viewer:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: calc(var(--num-width) + 20px) calc(var(--num-width) + 12px) 22px minmax(0, 1fr);
+}
+
+.num {
+  padding: 0 8px 0 12px;
+  text-align: right;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.num + .num {
+  padding-left: 0;
+  border-right: 1px solid var(--separator);
+}
+
+.sign {
+  text-align: center;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+
+.code {
+  padding-right: 16px;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.added {
+  background: var(--diff-added-bg);
+}
+.added .num {
+  background: var(--diff-added-gutter);
+  color: var(--green-text);
+}
+.added .sign {
+  color: var(--green-text);
+}
+
+.deleted {
+  background: var(--diff-deleted-bg);
+}
+.deleted .num {
+  background: var(--diff-deleted-gutter);
+  color: var(--red-text);
+}
+.deleted .sign {
+  color: var(--red-text);
+}
+
+/* Modified lines keep red/green rows but use orange markers so modifications stand out. */
+.isModified .num {
+  background: var(--diff-modified-gutter);
+  color: var(--orange-text);
+}
+.isModified .sign {
+  color: var(--orange-text);
+}
+
+.mark {
+  color: inherit;
+  border-radius: 3px;
+  padding: 1px 0;
+}
+.addedMark {
+  background: var(--diff-added-mark);
+}
+.deletedMark {
+  background: var(--diff-deleted-mark);
+}
+.modifiedMark {
+  background: var(--diff-modified-mark);
+}
+
+.row[data-active] {
+  box-shadow: inset 3px 0 0 var(--diff-active);
+}
+
+.row[data-change-id] {
+  cursor: pointer;
+}
+
+.key {
+  color: var(--syn-key);
+}
+.string {
+  color: var(--syn-string);
+}
+.number {
+  color: var(--syn-number);
+}
+.boolean,
+.null {
+  color: var(--syn-bool);
+  font-weight: 500;
+}
+.punct {
+  color: var(--syn-punct);
+}
+.plain {
+  color: inherit;
+}
