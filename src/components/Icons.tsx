@@ -109,6 +109,20 @@ export const InfoIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const ImportIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 2.5v7.2M5.2 6.9 8 9.7l2.8-2.8" />
+    <path d="M2.8 10.2v1.6a1.7 1.7 0 0 0 1.7 1.7h7a1.7 1.7 0 0 0 1.7-1.7v-1.6" />
+  </Icon>
+);
+
+export const FileIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9.2 1.9H4.6a1.3 1.3 0 0 0-1.3 1.3v9.6a1.3 1.3 0 0 0 1.3 1.3h6.8a1.3 1.3 0 0 0 1.3-1.3V5.4Z" />
+    <path d="M9.2 1.9v3.5h3.5" />
+  </Icon>
+);
+
 export function AppIcon({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">

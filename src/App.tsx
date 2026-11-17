@@ -4,7 +4,7 @@ import { Button } from './components/Button/Button';
 import { ChangeNavigation } from './components/ChangeNavigation/ChangeNavigation';
 import { DiffSummary } from './components/DiffSummary/DiffSummary';
 import { DiffViewer } from './components/DiffViewer/DiffViewer';
-import { EditorPanel, type EditorPanelHandle } from './components/EditorPanel/EditorPanel';
+import { EditorPanel, type EditorPanelHandle, type ImportedFile } from './components/EditorPanel/EditorPanel';
 import { ErrorMessage } from './components/ErrorMessage/ErrorMessage';
 import { CompareIcon, CopyIcon, FormatIcon } from './components/Icons';
 import { ThemeToggle } from './components/ThemeToggle/ThemeToggle';
@@ -17,6 +17,7 @@ import { copyText } from './lib/clipboard';
 import { compareTexts, SIDE_LABEL, type CompareOutcome, type Side, type SideError } from './lib/compare';
 import { unifiedText } from './lib/diff';
 import { buildEditorDiffs } from './lib/editorDiff';
+import { dragHasFiles } from './lib/fileImport';
 import { formatJson } from './lib/json';
 import { SAMPLE_MODIFIED, SAMPLE_ORIGINAL } from './lib/samples';
 
@@ -48,6 +49,7 @@ export default function App() {
   const [compared, setCompared] = useState(docs);
   const [activeChange, setActiveChange] = useState<number | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [files, setFiles] = useState<Record<Side, ImportedFile | null>>({ original: null, modified: null });
 
   const originalRef = useRef<EditorPanelHandle>(null);
   const modifiedRef = useRef<EditorPanelHandle>(null);
@@ -83,6 +85,39 @@ export default function App() {
   }, []);
 
   const setDoc = useCallback((side: Side, value: string) => setDocs((d) => ({ ...d, [side]: value })), []);
+
+  const importFile = useCallback(
+    (side: Side, file: ImportedFile) => {
+      setDoc(side, file.text);
+      setFiles((f) => ({ ...f, [side]: file }));
+      notify('success', `Opened “${file.name}” in ${SIDE_LABEL[side]}`);
+    },
+    [setDoc, notify],
+  );
+
+  const clearSide = useCallback(
+    (side: Side) => {
+      setDoc(side, '');
+      setFiles((f) => ({ ...f, [side]: null }));
+      editors[side].current?.focus();
+    },
+    [setDoc, editors],
+  );
+
+  // A file dropped outside the two drop zones would otherwise make the browser navigate to it.
+  useEffect(() => {
+    const block = (e: DragEvent) => {
+      if (!dragHasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'none';
+    };
+    window.addEventListener('dragover', block);
+    window.addEventListener('drop', block);
+    return () => {
+      window.removeEventListener('dragover', block);
+      window.removeEventListener('drop', block);
+    };
+  }, []);
 
   const runCompare = useCallback(() => {
     const next = compareTexts(docs.original, docs.modified, INDENT);
@@ -288,11 +323,11 @@ export default function App() {
                 onChange={(v) => setDoc(side, v)}
                 onFormat={() => formatSide(side)}
                 onCopy={() => copySide(side)}
-                onClear={() => {
-                  setDoc(side, '');
-                  editors[side].current?.focus();
-                }}
-                placeholder={`Paste the ${side} JSON here…`}
+                onClear={() => clearSide(side)}
+                onImport={(file) => importFile(side, file)}
+                onImportError={(message) => notify('error', message)}
+                file={files[side]}
+                placeholder="Drop a JSON file here or paste your JSON"
                 diff={editorDiffs ? (side === 'original' ? editorDiffs.left : editorDiffs.right) : null}
               />
             ))}

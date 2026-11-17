@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { forwardRef, useImperativeHandle } from 'react';
 import App from '../App';
@@ -135,6 +135,86 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Copy Diff' }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('--- Original\n+++ Modified'));
     expect(await screen.findByText('Copied diff to clipboard')).toBeInTheDocument();
+  });
+});
+
+describe('file import', () => {
+  const jsonFile = (content: string, name: string, type = 'application/json') => new File([content], name, { type });
+  const drop = (panel: HTMLElement, files: File[]) =>
+    fireEvent.drop(panel, { dataTransfer: { files, types: ['Files'] } });
+
+  it('imports a file through the picker and shows its name', async () => {
+    render(<App />);
+    await userEvent.upload(screen.getByTestId('original-file-input'), jsonFile('{"from": "file"}', 'before.json'));
+    expect(await screen.findByText('before.json')).toBeInTheDocument();
+    expect(screen.getByLabelText('Original JSON')).toHaveValue('{"from": "file"}');
+    expect(screen.getByText('Opened “before.json” in Original')).toBeInTheDocument();
+  });
+
+  it('drops a file into one editor without touching the other', async () => {
+    render(<App />);
+    const modifiedBefore = (screen.getByLabelText('Modified JSON') as HTMLTextAreaElement).value;
+    drop(screen.getByTestId('original-panel'), [jsonFile('{"a": 1}', 'left.json')]);
+    expect(await screen.findByText('left.json')).toBeInTheDocument();
+    expect(screen.getByLabelText('Original JSON')).toHaveValue('{"a": 1}');
+    expect(screen.getByLabelText('Modified JSON')).toHaveValue(modifiedBefore);
+  });
+
+  it('replaces a previously imported file when another is dropped', async () => {
+    render(<App />);
+    const panel = screen.getByTestId('modified-panel');
+    drop(panel, [jsonFile('{"v": 1}', 'one.json')]);
+    expect(await screen.findByText('one.json')).toBeInTheDocument();
+    drop(panel, [jsonFile('{"v": 2}', 'two.json')]);
+    expect(await screen.findByText('two.json')).toBeInTheDocument();
+    expect(screen.queryByText('one.json')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Modified JSON')).toHaveValue('{"v": 2}');
+  });
+
+  it('keeps the existing content when the file is invalid', async () => {
+    render(<App />);
+    await setEditor('Original JSON', '{"keep": true}');
+    drop(screen.getByTestId('original-panel'), [jsonFile('{"a": }', 'bad.json')]);
+    expect(await screen.findByText(/“bad.json” isn't valid JSON/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Original JSON')).toHaveValue('{"keep": true}');
+    expect(screen.queryByText('bad.json')).not.toBeInTheDocument();
+  });
+
+  it('rejects empty files and unsupported types', async () => {
+    render(<App />);
+    drop(screen.getByTestId('original-panel'), [jsonFile('', 'empty.json')]);
+    expect(await screen.findByText(/“empty.json” is empty/)).toBeInTheDocument();
+    drop(screen.getByTestId('original-panel'), [jsonFile('hello', 'notes.txt', 'text/plain')]);
+    expect(await screen.findByText(/“notes.txt” isn't a JSON file/)).toBeInTheDocument();
+  });
+
+  it('shows when an imported file has been edited, and clears it independently', async () => {
+    render(<App />);
+    drop(screen.getByTestId('original-panel'), [jsonFile('{"a": 1}', 'left.json')]);
+    drop(screen.getByTestId('modified-panel'), [jsonFile('{"a": 2}', 'right.json')]);
+    expect(await screen.findByText('right.json')).toBeInTheDocument();
+    expect(await screen.findByText('left.json')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Original JSON'), ' ');
+    expect(screen.getByLabelText('edited since import')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear Original' }));
+    expect(screen.queryByText('left.json')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Original JSON')).toHaveValue('');
+    expect(screen.getByText('right.json')).toBeInTheDocument();
+    expect(screen.getByLabelText('Modified JSON')).toHaveValue('{"a": 2}');
+  });
+
+  it('compares two imported files right away', async () => {
+    render(<App />);
+    drop(screen.getByTestId('original-panel'), [jsonFile('{"a": 1, "b": 2}', 'v1.json')]);
+    drop(screen.getByTestId('modified-panel'), [jsonFile('{"a": 1, "b": 3, "c": 4}', 'v2.json')]);
+    await screen.findByText('v2.json');
+    await screen.findByText('v1.json');
+    await compare();
+    const summary = screen.getByRole('status', { name: 'Difference summary' });
+    expect(summary).toHaveTextContent('1 added');
+    expect(summary).toHaveTextContent('1 modified');
   });
 });
 
