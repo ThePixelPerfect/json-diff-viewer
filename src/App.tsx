@@ -274,12 +274,11 @@ export default function App() {
       <div className={styles.window}>
         <Toolbar>
           <ViewModeSelector value={viewMode} onChange={setViewMode} />
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <ToolbarSeparator />
           <Button icon={<FormatIcon />} onClick={formatAll} collapseLabel title="Format both documents (⌥⇧F)">
             Format All
           </Button>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <ToolbarSeparator />
           <Button variant="primary" icon={<CompareIcon />} onClick={runCompare} title={`Compare (${shortcut})`}>
             Compare
           </Button>

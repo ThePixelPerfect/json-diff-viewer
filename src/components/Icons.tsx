@@ -125,23 +125,29 @@ export const FileIcon = (p: IconProps) => (
 
 export function AppIcon({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="jdv-app-icon" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3B9BFF" />
-          <stop offset="1" stopColor="#0066E0" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="14" fill="url(#jdv-app-icon)" />
-      <path
-        d="M24 18c-4 0-6 2-6 6v4c0 2-1 4-4 4 3 0 4 2 4 4v4c0 4 2 6 6 6M40 18c4 0 6 2 6 6v4c0 2 1 4 4 4-3 0-4 2-4 4v4c0 4-2 6-6 6"
+    // App tile: a rounded square in the Compare button's blue, with a white outline page and "JSON" label inside.
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect width="24" height="24" rx="5.5" style={{ fill: 'var(--blue)' }} />
+      <g
         fill="none"
         stroke="#fff"
-        strokeWidth="3.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-      <path d="M28 28h8M32 24v8M28 40h8" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+        transform="translate(12 12) scale(.76) translate(-12 -12)"
+      >
+        <g strokeWidth="1.6">
+          {/* The page's right edge stops at the label so the label reads as lying on top. */}
+          <path d="M16.75 8.75V6.5l-4-4h-9v19h13v-6.25" />
+          <path d="M12.75 2.5v4h4" />
+          <rect x="4.75" y="8.75" width="15.5" height="6.5" rx=".5" />
+        </g>
+        <g strokeWidth="1.1">
+          <path d="M8.8 10.2v2.6a1 1 0 0 1-2 0" />
+          <path d="M11.75 10.8c-.15-.4-.5-.6-.95-.6-.55 0-.95.4-.95.9 0 .5.4.75.95.85.55.1 1 .4 1 .95 0 .55-.45.9-1 .9-.5 0-.85-.25-1-.65" />
+          <rect x="12.8" y="10.2" width="2.2" height="3.6" rx="1.1" />
+          <path d="M16 13.8v-3.6l2.2 3.6v-3.6" />
+        </g>
+      </g>
     </svg>
   );
 }
