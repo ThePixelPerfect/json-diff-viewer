@@ -38,23 +38,6 @@
   text-overflow: ellipsis;
 }
 
-.stale {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: var(--text-sm);
-  color: var(--orange-text);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.stale span {
-  font-weight: 600;
-}
-.stale:hover span {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .navWrap {
   margin-left: auto;
   min-width: 0;

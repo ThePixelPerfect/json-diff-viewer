@@ -21,6 +21,7 @@ import { formatJson } from './lib/json';
 import { SAMPLE_MODIFIED, SAMPLE_ORIGINAL } from './lib/samples';
 
 const INDENT = 2;
+const AUTO_COMPARE_DELAY = 400;
 const DOC_KEY = 'jdv:documents';
 const SIDES = ['original', 'modified'] as const;
 
@@ -133,6 +134,13 @@ export default function App() {
       runCompare();
     }
   }, [docs, runCompare]);
+
+  // Compare automatically once typing pauses; every edit restarts the timer.
+  useEffect(() => {
+    if (!stale) return;
+    const t = window.setTimeout(runCompare, AUTO_COMPARE_DELAY);
+    return () => window.clearTimeout(t);
+  }, [stale, runCompare]);
 
   const revealError = useCallback(
     (err: SideError) => {
@@ -281,14 +289,7 @@ export default function App() {
           {outcome.status === 'ok' && <DiffSummary stats={outcome.result.stats} identical={outcome.result.identical} />}
           {outcome.status === 'error' && <ErrorMessage errors={outcome.errors} onReveal={revealError} />}
           {outcome.status === 'empty' && (
-            <span className={styles.hint}>
-              Paste JSON into both editors, then press <kbd>Compare</kbd> or <kbd>{shortcut}</kbd>.
-            </span>
-          )}
-          {stale && (
-            <button type="button" className={styles.stale} onClick={runCompare}>
-              Edited since last compare · <span>Refresh</span>
-            </button>
+            <span className={styles.hint}>Paste JSON into both editors to see the differences.</span>
           )}
           {result && !result.identical && (
             <div className={styles.navWrap}>

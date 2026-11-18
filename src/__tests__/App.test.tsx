@@ -73,12 +73,14 @@ describe('App', () => {
     expect(screen.getByText(/Paste JSON into both editors/)).toBeInTheDocument();
   });
 
-  it('flags results as stale after editing', async () => {
+  it('compares automatically after editing, without pressing Compare', async () => {
     render(<App />);
-    await setEditor('Modified JSON', '{"x": 1}');
-    expect(screen.getByRole('button', { name: /Edited since last compare/ })).toBeInTheDocument();
-    await compare();
-    expect(screen.queryByRole('button', { name: /Edited since last compare/ })).not.toBeInTheDocument();
+    await setEditor('Original JSON', '{"a": 1}');
+    await setEditor('Modified JSON', '{"a": 1}');
+    expect(await screen.findByText('Documents are identical')).toBeInTheDocument();
+    await setEditor('Modified JSON', '{"a": 2}');
+    const summary = await screen.findByRole('status', { name: 'Difference summary' });
+    await vi.waitFor(() => expect(summary).toHaveTextContent('1 modified'));
   });
 
   it('formats both editors', async () => {
