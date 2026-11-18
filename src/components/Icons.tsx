@@ -123,31 +123,17 @@ export const FileIcon = (p: IconProps) => (
   </Icon>
 );
 
+// "language-json" glyph from Brightlayer UI Icons by etn-ccis (MIT License), via SVG Repo:
+// https://www.svgrepo.com/svg/503398/language-json
+const JSON_GLYPH =
+  'M5,3H7V5H5v5a2,2,0,0,1-2,2,2,2,0,0,1,2,2v5H7v2H5c-1.07-.27-2-.9-2-2V15a2,2,0,0,0-2-2H0V11H1A2,2,0,0,0,3,9V5A2,2,0,0,1,5,3M19,3a2,2,0,0,1,2,2V9a2,2,0,0,0,2,2h1v2H23a2,2,0,0,0-2,2v4a2,2,0,0,1-2,2H17V19h2V14a2,2,0,0,1,2-2,2,2,0,0,1-2-2V5H17V3h2M12,15a1,1,0,1,1-1,1,1,1,0,0,1,1-1M8,15a1,1,0,1,1-1,1,1,1,0,0,1,1-1m8,0a1,1,0,1,1-1,1A1,1,0,0,1,16,15Z';
+
 export function AppIcon({ size = 20 }: { size?: number }) {
   return (
-    // App tile: a rounded square in the Compare button's blue, with a white outline page and "JSON" label inside.
+    // App tile: a rounded square in the Compare button's blue with a white {…} glyph inside.
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <rect width="24" height="24" rx="5.5" style={{ fill: 'var(--blue)' }} />
-      <g
-        fill="none"
-        stroke="#fff"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        transform="translate(12 12) scale(.76) translate(-12 -12)"
-      >
-        <g strokeWidth="1.6">
-          {/* The page's right edge stops at the label so the label reads as lying on top. */}
-          <path d="M16.75 8.75V6.5l-4-4h-9v19h13v-6.25" />
-          <path d="M12.75 2.5v4h4" />
-          <rect x="4.75" y="8.75" width="15.5" height="6.5" rx=".5" />
-        </g>
-        <g strokeWidth="1.1">
-          <path d="M8.8 10.2v2.6a1 1 0 0 1-2 0" />
-          <path d="M11.75 10.8c-.15-.4-.5-.6-.95-.6-.55 0-.95.4-.95.9 0 .5.4.75.95.85.55.1 1 .4 1 .95 0 .55-.45.9-1 .9-.5 0-.85-.25-1-.65" />
-          <rect x="12.8" y="10.2" width="2.2" height="3.6" rx="1.1" />
-          <path d="M16 13.8v-3.6l2.2 3.6v-3.6" />
-        </g>
-      </g>
+      <path d={JSON_GLYPH} fill="#fff" transform="translate(12 12) scale(.62) translate(-12 -12)" />
     </svg>
   );
 }

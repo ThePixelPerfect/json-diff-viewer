@@ -62,3 +62,7 @@ src/
 `jsondiffpatch` produces a structural delta. `diff.ts` walks both documents along that delta and emits rows that are already aligned for the side-by-side view, so line numbers, trailing commas, and indentation are correct for each side. For arrays, matching runs of removals and insertions of the same shape are paired, so `[1, 2, 3] → [1, 5, 3]` reads as one modification at `$[1]`. The unified view is derived from the same rows.
 
 For the side-by-side editors, `locate.ts` finds where every path sits in the text you typed. `editorDiff.ts` then turns each change into line tints or inline marks at those offsets, and inserts spacer blocks wherever a value present in both documents would otherwise land on different rows. CodeMirror maps the decorations through your edits until you compare again.
+
+## Credits
+
+The app icon uses the "language-json" glyph from [Brightlayer UI Icons](https://www.svgrepo.com/svg/503398/language-json) by etn-ccis, under the MIT License.
