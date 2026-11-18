@@ -6,7 +6,7 @@ import { DiffSummary } from './components/DiffSummary/DiffSummary';
 import { DiffViewer } from './components/DiffViewer/DiffViewer';
 import { EditorPanel, type EditorPanelHandle, type ImportedFile } from './components/EditorPanel/EditorPanel';
 import { ErrorMessage } from './components/ErrorMessage/ErrorMessage';
-import { CompareIcon, CopyIcon, FormatIcon } from './components/Icons';
+import { CompareIcon, FormatIcon } from './components/Icons';
 import { ThemeToggle } from './components/ThemeToggle/ThemeToggle';
 import { Toast, type ToastMessage } from './components/Toast/Toast';
 import { Toolbar, ToolbarSeparator } from './components/Toolbar/Toolbar';
@@ -15,7 +15,6 @@ import { usePersistentState } from './hooks/usePersistentState';
 import { useTheme } from './hooks/useTheme';
 import { copyText } from './lib/clipboard';
 import { compareTexts, SIDE_LABEL, type CompareOutcome, type Side, type SideError } from './lib/compare';
-import { unifiedText } from './lib/diff';
 import { buildEditorDiffs } from './lib/editorDiff';
 import { dragHasFiles } from './lib/fileImport';
 import { formatJson } from './lib/json';
@@ -192,16 +191,6 @@ export default function App() {
     [docs, notify],
   );
 
-  const copyDiff = useCallback(async () => {
-    const next = stale ? runCompare() : outcome;
-    if (next.status !== 'ok') {
-      notify('error', next.status === 'empty' ? 'Nothing to compare yet' : 'Fix the JSON errors before copying the diff');
-      return;
-    }
-    const ok = await copyText(unifiedText(next.result));
-    notify(ok ? 'success' : 'error', ok ? 'Copied diff to clipboard' : 'Clipboard access was denied');
-  }, [stale, runCompare, outcome, notify]);
-
   const navigate = useCallback(
     (dir: 1 | -1) => {
       const total = result?.changes.length ?? 0;
@@ -280,9 +269,6 @@ export default function App() {
           <ToolbarSeparator />
           <Button icon={<FormatIcon />} onClick={formatAll} collapseLabel title="Format both documents (⌥⇧F)">
             Format All
-          </Button>
-          <Button icon={<CopyIcon />} onClick={copyDiff} collapseLabel title="Copy diff as unified text">
-            Copy Diff
           </Button>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <ToolbarSeparator />

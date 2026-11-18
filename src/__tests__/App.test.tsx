@@ -127,15 +127,6 @@ describe('App', () => {
     expect(screen.getByText('3 of 3')).toBeInTheDocument();
     expect(screen.getByText('$.c')).toBeInTheDocument();
   });
-
-  it('copies the diff and confirms', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    const writeText = vi.spyOn(navigator.clipboard, 'writeText');
-    await user.click(screen.getByRole('button', { name: 'Copy Diff' }));
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('--- Original\n+++ Modified'));
-    expect(await screen.findByText('Copied diff to clipboard')).toBeInTheDocument();
-  });
 });
 
 describe('file import', () => {

@@ -449,14 +449,3 @@ export function toUnified(rows: DiffRow[]): UnifiedLine[] {
   }
   return out;
 }
-
-/** Plain-text unified diff suitable for the clipboard. */
-export function unifiedText(result: DiffResult, labels = { original: 'Original', modified: 'Modified' }): string {
-  const header = [`--- ${labels.original}`, `+++ ${labels.modified}`];
-  const { added, deleted, modified } = result.stats;
-  header.push(
-    result.identical ? '# Documents are identical' : `# ${added} added, ${deleted} deleted, ${modified} modified`,
-  );
-  const body = toUnified(result.rows).map((l) => `${l.sign} ${l.text}`);
-  return [...header, ...body].join('\n') + '\n';
-}

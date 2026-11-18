@@ -1,4 +1,4 @@
-import { diffJson, formatPath, toUnified, unifiedText, type DiffResult } from '../diff';
+import { diffJson, formatPath, toUnified, type DiffResult } from '../diff';
 
 const summary = (r: DiffResult) => r.changes.map((c) => `${c.kind} ${c.pathText}`);
 
@@ -99,13 +99,6 @@ describe('unified output', () => {
   it('lists removed lines before added lines', () => {
     const r = diffJson({ a: 1 }, { a: 2 });
     expect(toUnified(r.rows).map((l) => `${l.sign}${l.text}`)).toEqual([' {', '-  "a": 1', '+  "a": 2', ' }']);
-  });
-
-  it('produces clipboard text with a header and summary', () => {
-    const text = unifiedText(diffJson({ a: 1, b: 2 }, { a: 1, c: 3 }));
-    expect(text).toContain('--- Original\n+++ Modified\n# 1 added, 1 deleted, 0 modified');
-    expect(text).toContain('-   "b": 2');
-    expect(text).toContain('+   "c": 3');
   });
 });
 
