@@ -2,6 +2,8 @@
 
 A macOS-inspired developer tool for comparing two JSON documents. It runs entirely in the browser.
 
+![JSON Viewer comparing two versions of an order in Side by Side view, dark theme: changed values highlighted in orange, an added phone number and order item in green](docs/screenshot.png)
+
 ## Features
 
 - Two CodeMirror 6 editors with JSON syntax highlighting, line numbers, folding, bracket matching, search, and inline error squiggles
