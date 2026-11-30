@@ -44,6 +44,24 @@ describe('diffJson', () => {
     expect(row.left!.text.slice(s, e)).toBe('"a"');
   });
 
+  it('does not report unchanged keys that share a name with Object.prototype members', () => {
+    const r = diffJson({ constructor: 1, toString: 'x', valueOf: [1], a: 1 }, { constructor: 1, toString: 'x', valueOf: [1], a: 2 });
+    expect(summary(r)).toEqual(['modified $.a']);
+  });
+
+  it('recognises objects that shifted position in an array', () => {
+    const a = { id: 1, n: 'x' };
+    const b = { id: 2, n: 'y' };
+    expect(summary(diffJson([a, b], [{ id: 0, n: 'w' }, a, b]))).toEqual(['added $[0]']);
+    expect(summary(diffJson([{ a: 1 }, { b: 2 }, { c: 3 }], [{ b: 2 }, { c: 3 }]))).toEqual(['deleted $[0]']);
+    // Matched by id, so an edit to a shifted object is reported at its new index.
+    expect(summary(diffJson([a, b], [{ id: 0 }, a, { id: 2, n: 'z' }]))).toEqual(['added $[0]', 'modified $[2].n']);
+  });
+
+  it('still reads an edited object without an id as a modification', () => {
+    expect(summary(diffJson([{ a: 1 }, { b: 2 }], [{ a: 1 }, { b: 3 }]))).toEqual(['modified $[1].b']);
+  });
+
   it('handles type changes as modifications', () => {
     const r = diffJson({ v: 1 }, { v: '1' });
     expect(summary(r)).toEqual(['modified $.v']);

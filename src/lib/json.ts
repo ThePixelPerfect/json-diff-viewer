@@ -39,14 +39,66 @@ export function parseJson(text: string): ParseResult {
   }
 }
 
+/**
+ * Pretty-prints valid JSON. The layout matches `JSON.stringify(value, null, indent)`,
+ * but values are copied from the source, not re-serialised, so formatting never
+ * changes data: large integers (`12345678901234567890`), number spelling (`1.50`),
+ * string escapes (`é`) and duplicate keys stay exactly as written.
+ */
 export function formatJson(text: string, indent: number | string = 2): FormatResult {
   const parsed = parseJson(text);
   if (parsed.status !== 'ok') return parsed;
-  return { status: 'ok', text: stringifyJson(parsed.value, indent) };
+  return { status: 'ok', text: reindentJson(text, indent) };
 }
 
-export function stringifyJson(value: unknown, indent: number | string = 2): string {
-  return JSON.stringify(value, null, indent);
+const isWs = (c: string | undefined) => c === ' ' || c === '\t' || c === '\n' || c === '\r';
+
+/** Re-lays out JSON that is already known to be valid. */
+function reindentJson(text: string, indent: number | string): string {
+  // Same clamping rules as JSON.stringify.
+  const unit = typeof indent === 'number' ? ' '.repeat(Math.max(0, Math.min(10, Math.floor(indent)))) : indent.slice(0, 10);
+  const parts: string[] = [];
+  let depth = 0;
+  const newline = () => (unit ? `\n${unit.repeat(depth)}` : '');
+  const n = text.length;
+  let i = 0;
+  while (i < n) {
+    const c = text[i];
+    if (isWs(c)) {
+      i++;
+    } else if (c === '"') {
+      const start = i++;
+      while (text[i] !== '"') i += text[i] === '\\' ? 2 : 1;
+      parts.push(text.slice(start, ++i));
+    } else if (c === '{' || c === '[') {
+      let j = i + 1;
+      while (isWs(text[j])) j++;
+      if (text[j] === (c === '{' ? '}' : ']')) {
+        parts.push(c + text[j]);
+        i = j + 1;
+      } else {
+        depth++;
+        parts.push(c + newline());
+        i++;
+      }
+    } else if (c === '}' || c === ']') {
+      depth--;
+      parts.push(newline() + c);
+      i++;
+    } else if (c === ',') {
+      parts.push(`,${newline()}`);
+      i++;
+    } else if (c === ':') {
+      parts.push(unit ? ': ' : ':');
+      i++;
+    } else {
+      // Number or literal.
+      const start = i;
+      while (i < n && !isWs(text[i]) && text[i] !== ',' && text[i] !== ']' && text[i] !== '}') i++;
+      parts.push(text.slice(start, i));
+    }
+  }
+  return parts.join('');
 }
 
 export function offsetToLineColumn(text: string, offset: number): { line: number; column: number } {

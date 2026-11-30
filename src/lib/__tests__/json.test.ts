@@ -1,4 +1,5 @@
 import { findJsonError, formatJson, offsetToLineColumn, parseJson } from '../json';
+import { SAMPLE_MODIFIED, SAMPLE_ORIGINAL } from '../samples';
 
 describe('parseJson', () => {
   it('parses valid JSON', () => {
@@ -60,6 +61,30 @@ describe('formatJson', () => {
   it('supports a custom indent', () => {
     const res = formatJson('{"a":{"b":1}}', 4);
     expect(res.status === 'ok' && res.text).toBe('{\n    "a": {\n        "b": 1\n    }\n}');
+  });
+
+  it('lays out JSON exactly like JSON.stringify', () => {
+    const inputs = [
+      ' { "a" : [ ] , "b" : { } , "c" : [ { "d" : null } , true , -1500 ] }\n',
+      '[\n\t1,\n\t[2, [3, []]],\n\t{"x": {"y": {}}}\n]',
+      '"a string with \\"quotes\\", {braces} and [brackets]: ok"',
+      '42',
+      JSON.stringify(JSON.parse(SAMPLE_ORIGINAL)),
+      SAMPLE_MODIFIED,
+    ];
+    for (const input of inputs) {
+      for (const indent of [2, 4, 0, '\t'] as const) {
+        const res = formatJson(input, indent);
+        expect(res.status === 'ok' && res.text).toBe(JSON.stringify(JSON.parse(input), null, indent));
+      }
+    }
+  });
+
+  it('never changes values while formatting', () => {
+    const res = formatJson('{"id":12345678901234567890,"price":1.50,"e":1E2,"name":"caf\\u00e9","dup":1,"dup":2}');
+    expect(res.status === 'ok' && res.text).toBe(
+      '{\n  "id": 12345678901234567890,\n  "price": 1.50,\n  "e": 1E2,\n  "name": "caf\\u00e9",\n  "dup": 1,\n  "dup": 2\n}',
+    );
   });
 
   it('does not format invalid JSON', () => {

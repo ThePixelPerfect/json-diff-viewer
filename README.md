@@ -13,7 +13,7 @@ A macOS-inspired developer tool for comparing two JSON documents. It runs entire
 - Differences update automatically a moment after you stop typing. **Compare** (or ⌘↩) compares immediately
 - Difference summary, Previous / Next change navigation, and click-to-select changes
 - Import a `.json` file into either editor with its **Import** button or by dropping it onto that editor. Files are read locally and checked before anything is replaced: empty, malformed, non-JSON and oversized (over 50 MB) files are rejected with a message, and the editor keeps its content. The filename appears in the editor header, marked *Edited* once you change the text.
-- Format one editor or both, copy an editor's formatted JSON, or clear an editor
+- Format one editor or both, copy an editor's formatted JSON, or clear an editor. Formatting only changes whitespace: large integers, number spelling (`1.50`), string escapes and duplicate keys are kept exactly as written
 - Clear errors with line and column (consistent across browsers), plus a "Show" action that jumps to the error
 - Light and dark themes built on CSS variables
 - Both documents, the view mode and the theme are saved in `localStorage`. On first launch the editors load a sample pair of documents
@@ -61,7 +61,7 @@ src/
 
 ### How the diff is rendered
 
-`jsondiffpatch` produces a structural delta. `diff.ts` walks both documents along that delta and emits rows that are already aligned for the side-by-side view, so line numbers, trailing commas, and indentation are correct for each side. For arrays, matching runs of removals and insertions of the same shape are paired, so `[1, 2, 3] → [1, 5, 3]` reads as one modification at `$[1]`. The unified view is derived from the same rows.
+`jsondiffpatch` produces a structural delta. `diff.ts` walks both documents along that delta and emits rows that are already aligned for the side-by-side view, so line numbers, trailing commas, and indentation are correct for each side. For arrays, objects are matched by an `id`, `_id`, `uuid` or `key` field when they have one (otherwise only identical objects match), so inserting an item at the top of a list reads as one addition rather than every item changing. Remaining runs of removals and insertions of the same shape are paired by position, so `[1, 2, 3] → [1, 5, 3]` reads as one modification at `$[1]`. The unified view is derived from the same rows.
 
 For the side-by-side editors, `locate.ts` finds where every path sits in the text you typed. `editorDiff.ts` then turns each change into line tints or inline marks at those offsets, and inserts spacer blocks wherever a value present in both documents would otherwise land on different rows. CodeMirror maps the decorations through your edits until you compare again.
 

@@ -81,7 +81,27 @@ export interface DiffOptions {
   indent?: number;
 }
 
+const ID_KEYS = ['id', '_id', 'uuid', 'key'];
+
+/**
+ * Lets the array diff recognise the same object after items are inserted or
+ * removed before it. Objects with an id-like field match on that field;
+ * other objects match only when identical. Unmatched neighbours are paired
+ * again by position in `alignArray`, so edited objects still read as edits.
+ */
+function objectHash(item: object): string {
+  if (!Array.isArray(item)) {
+    for (const k of ID_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(item, k)) continue;
+      const v = (item as Record<string, unknown>)[k];
+      if (typeof v === 'string' || typeof v === 'number') return `${k}:${typeof v}:${v}`;
+    }
+  }
+  return JSON.stringify(item);
+}
+
 const differ = create({
+  objectHash,
   arrays: { detectMove: false },
   cloneDiffValues: false,
 });
@@ -304,7 +324,9 @@ class RowBuilder {
       const cL = key === lastL ? '' : ',';
       const cR = key === lastR ? '' : ',';
       const child: Paths = { left: [...paths.left, key], right: [...paths.right, key] };
-      if (inL && inR) this.walk(left[key], right[key], delta[key], level + 1, childPrefix, cL, cR, child);
+      // Own keys only: `delta.constructor` would otherwise turn an unchanged "constructor" key into a modification.
+      const childDelta = hasOwn(delta, key) ? delta[key] : undefined;
+      if (inL && inR) this.walk(left[key], right[key], childDelta, level + 1, childPrefix, cL, cR, child);
       else if (inL) this.deleted(left[key], level + 1, childPrefix, cL, child);
       else this.added(right[key], level + 1, childPrefix, cR, child);
     }

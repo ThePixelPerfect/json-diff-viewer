@@ -72,7 +72,13 @@ export default function App() {
       try {
         localStorage.setItem(DOC_KEY, JSON.stringify(docs));
       } catch {
-        /* quota exceeded or unavailable */
+        // Quota exceeded (e.g. a large import): drop the older copy so a reload
+        // doesn't silently bring back outdated documents.
+        try {
+          localStorage.removeItem(DOC_KEY);
+        } catch {
+          /* storage unavailable */
+        }
       }
     }, 400);
     return () => window.clearTimeout(t);
@@ -212,8 +218,9 @@ export default function App() {
   useEffect(() => {
     if (activeChange === null || !editorDiffs || viewMode !== 'split') return;
     const right = editorDiffs.right.changeOffsets[activeChange];
+    const left = editorDiffs.left.changeOffsets[activeChange];
     if (right !== undefined) modifiedRef.current?.revealOffset(right);
-    else originalRef.current?.revealOffset(editorDiffs.left.changeOffsets[activeChange]);
+    else if (left !== undefined) originalRef.current?.revealOffset(left);
     // Only react to navigation, not to every recomputation of the highlights.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeChange, viewMode]);
